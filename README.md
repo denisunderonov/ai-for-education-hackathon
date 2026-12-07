@@ -3,11 +3,11 @@
 LearnLoop AI — локально запускаемый инструмент, который превращает учебный документ в интерактивный тест, позволяет пройти его, получить аналитику по результатам и повторить вопросы по слабым темам.
 
 
-## Python application service
+## Служба приложений Python
 
-Application-level orchestration is implemented in `learnloop/service.py`. It coordinates document extraction, quiz validation and persistence, answer scoring, attempt persistence, and aggregate analytics. It does not call an LLM, AI Skill, HTTP API, or frontend. AI Skill outputs are passed into the service by an external integration layer.
+Оркестровка на уровне приложения реализована в `learnloop/service.py`. Он координирует извлечение документов, проверку и сохранение тестов, оценку ответов, сохранение попыток и агрегированную аналитику. Он не вызывает LLM, AI Skill, HTTP API или интерфейс. Результаты AI Skill передаются в сервис через внешний уровень интеграции.
 
-Run tests from the repository root:
+Запускаем тесты из корня репозитория:
 
 ```bash
 PYTHONPATH="$PWD" python -m pytest -q
