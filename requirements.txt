@@ -8,3 +8,7 @@ Pygments==2.21.0
 pytest==8.4.2
 referencing==0.37.0
 rpds-py==2026.9.1
+pypdf>=5.0,<7
+python-docx>=1.1,<2
+python-pptx>=1.0,<2
+reportlab>=4.0,<5
