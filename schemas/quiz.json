@@ -1,0 +1,40 @@
+
+{
+  "schema_version": "1.1",
+  "quiz_id": "quiz_001",
+  "title": "Основы баз данных",
+  "description": "Проверка знаний по основным понятиям.",
+  "source_document": "material.pdf",
+  "settings": {
+    "question_count": 10,
+    "difficulty_distribution": {
+      "easy": 3,
+      "medium": 5,
+      "hard": 2
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_01",
+      "name": "Реляционная модель"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q001",
+      "topic_id": "topic_01",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "question": "Что такое первичный ключ?",
+      "options": [
+        "Уникальный идентификатор записи",
+        "Название таблицы",
+        "Тип данных",
+        "SQL-команда"
+      ],
+      "correct_answer": 0,
+      "explanation": "Первичный ключ однозначно идентифицирует запись.",
+      "source_excerpt": "Фрагмент исходного материала."
+    }
+  ]
+}
