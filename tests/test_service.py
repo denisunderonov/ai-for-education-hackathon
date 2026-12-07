@@ -1,0 +1,148 @@
+"""Integration tests for the LearnLoop application service."""
+import json
+
+import pytest
+
+from learnloop import service
+
+
+@pytest.fixture
+def db_path(tmp_path):
+    return tmp_path / "data" / "service_test.db"
+
+
+@pytest.fixture
+def sample_quiz():
+    return {
+        "schema_version": "1.1",
+        "title": "Основы SQL",
+        "description": "Проверка базовых понятий SQL",
+        "source_document": "SQL_full.md",
+        "settings": {
+            "question_count": 3,
+            "difficulty_distribution": {"easy": 1, "medium": 1, "hard": 1},
+        },
+        "topics": [{"topic_id": "topic_sql", "name": "SQL"}],
+        "questions": [
+            {
+                "id": f"q{i}",
+                "topic_id": "topic_sql",
+                "difficulty": level,
+                "type": "single_choice",
+                "question": f"Question {i}",
+                "options": ["A", "B", "C", "D"],
+                "correct_answer": 0,
+                "explanation": "Internal explanation",
+                "source_excerpt": "Internal source excerpt",
+            }
+            for i, level in enumerate(("easy", "medium", "hard"))
+        ],
+    }
+
+
+def test_process_material_returns_extracted_payload(tmp_path):
+    source = tmp_path / "lesson.md"
+    source.write_text("# SQL\nSELECT * FROM users;", encoding="utf-8")
+    output = tmp_path / "extracted.json"
+
+    extracted = service.process_material(source, output)
+
+    assert extracted["source_document"] == "lesson.md"
+    assert "SELECT * FROM users" in extracted["text"]
+    assert json.loads(output.read_text(encoding="utf-8")) == extracted
+
+
+def test_process_material_wraps_parser_error(tmp_path):
+    with pytest.raises(service.MaterialProcessingError):
+        service.process_material(tmp_path / "missing.md")
+
+
+def test_validate_quiz_accepts_valid_quiz(sample_quiz):
+    sample_quiz["quiz_id"] = "quiz_service_test"
+    assert service.validate_quiz(sample_quiz) is None
+
+
+def test_save_quiz_generates_id_before_validation_and_does_not_mutate_input(db_path, sample_quiz):
+    original = dict(sample_quiz)
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+
+    assert quiz_id.startswith("quiz_")
+    assert "quiz_id" not in sample_quiz
+    assert service.get_quiz(quiz_id, db_path)["quiz_id"] == quiz_id
+    assert sample_quiz == original
+
+
+def test_save_quiz_accepts_json_path(db_path, sample_quiz, tmp_path):
+    sample_quiz["quiz_id"] = "quiz_from_file"
+    source = tmp_path / "quiz.json"
+    source.write_text(json.dumps(sample_quiz), encoding="utf-8")
+    assert service.save_quiz(source, db_path) == "quiz_from_file"
+
+
+def test_save_quiz_rejects_invalid_quiz_without_persisting(db_path, sample_quiz):
+    sample_quiz["questions"].pop()
+    with pytest.raises(service.QuizValidationError) as error:
+        service.save_quiz(sample_quiz, db_path)
+    assert error.value.errors
+
+
+def test_save_quiz_rejects_invalid_json_root(tmp_path, db_path):
+    source = tmp_path / "quiz.json"
+    source.write_text("[]", encoding="utf-8")
+    with pytest.raises(service.QuizInputError):
+        service.save_quiz(source, db_path)
+
+
+def test_get_quiz_for_learning_hides_answer_and_hints(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+    safe_quiz = service.get_quiz_for_learning(quiz_id, db_path)
+    for question in safe_quiz["questions"]:
+        assert "correct_answer" not in question
+        assert "explanation" not in question
+        assert "source_excerpt" not in question
+    assert "correct_answer" in service.get_quiz(quiz_id, db_path)["questions"][0]
+
+
+def test_get_quiz_raises_not_found(db_path):
+    with pytest.raises(service.QuizNotFoundError):
+        service.get_quiz("quiz_missing", db_path)
+
+
+def test_submit_attempt_scores_on_server_and_persists(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+    submitted = service.submit_attempt(quiz_id, {"q0": 0, "q1": 2}, db_path)
+
+    assert submitted["result"]["total_questions"] == 3
+    assert submitted["result"]["correct_answers"] == 1
+    assert submitted["result"]["score"] == pytest.approx(33.33)
+    attempt = service.get_attempt(submitted["attempt_id"], db_path)
+    assert attempt["answers"] == {"q0": 0, "q1": 2}
+    assert attempt["score"] == pytest.approx(33.33)
+
+
+def test_submit_attempt_rejects_unknown_question(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+    with pytest.raises(service.AnswerValidationError):
+        service.submit_attempt(quiz_id, {"not-a-question": 0}, db_path)
+
+
+def test_get_attempt_raises_not_found(db_path):
+    with pytest.raises(service.AttemptNotFoundError):
+        service.get_attempt("attempt_missing", db_path)
+
+
+def test_quiz_and_global_analytics(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+    service.submit_attempt(quiz_id, {"q0": 0}, db_path)
+
+    per_quiz = service.get_quiz_analytics(quiz_id, db_path)
+    global_result = service.get_learning_analytics(db_path)
+
+    assert per_quiz["attempts_count"] == 1
+    assert global_result["attempts_count"] == 1
+    assert per_quiz["average_score"] == pytest.approx(33.33)
+
+
+def test_quiz_analytics_checks_quiz_exists(db_path):
+    with pytest.raises(service.QuizNotFoundError):
+        service.get_quiz_analytics("quiz_missing", db_path)
