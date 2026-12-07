@@ -1,0 +1,40 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated data
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# User materials
+input/*
+!input/.gitkeep
+
+# Generated quiz files
+output/*
+!output/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
