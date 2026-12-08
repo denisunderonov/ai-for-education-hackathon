@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.1",
+  "quiz_id": "quiz_sql_foundations_full_001",
+  "title": "SQL и реляционные базы данных — полный тест",
+  "description": "Тест из 10 вопросов по реляционной модели, ключам, SQL-запросам, агрегированию, соединениям и транзакциям. Подготовлен по учебному материалу SQL_full.md.",
+  "source_document": "SQL_full.md",
+  "settings": {
+    "question_count": 10,
+    "difficulty_distribution": {
+      "easy": 3,
+      "medium": 5,
+      "hard": 2
+    }
+  },
+  "topics": [
+    {
+      "topic_id": "topic_relational_model",
+      "name": "Реляционная модель и ключи"
+    },
+    {
+      "topic_id": "topic_sql_queries",
+      "name": "SQL-запросы и соединения"
+    },
+    {
+      "topic_id": "topic_aggregation",
+      "name": "Агрегация и обработка NULL"
+    },
+    {
+      "topic_id": "topic_design_transactions",
+      "name": "Нормализация и транзакции"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_sql_001",
+      "topic_id": "topic_relational_model",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "question": "Как в реляционной модели обычно называется отдельная строка таблицы?",
+      "options": [
+        "Кортеж",
+        "Атрибут",
+        "Домен",
+        "Схема отношения"
+      ],
+      "correct_answer": 0,
+      "explanation": "Строка отношения называется кортежем. Атрибут соответствует столбцу, а домен задаёт допустимое множество значений.",
+      "source_excerpt": "Кортеж (tuple) | Строка отношения"
+    },
+    {
+      "id": "q_sql_002",
+      "topic_id": "topic_relational_model",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "question": "Какое свойство обязательно обеспечивает PRIMARY KEY в таблице?",
+      "options": [
+        "Уникальность и отсутствие NULL",
+        "Сортировку строк по ключу",
+        "Автоматическое создание внешнего ключа",
+        "Запрет на обновление значения ключа"
+      ],
+      "correct_answer": 0,
+      "explanation": "Первичный ключ однозначно идентифицирует строку, поэтому значения должны быть уникальными и не могут быть NULL.",
+      "source_excerpt": "Первичный ключ (PRIMARY KEY) — выбранный кандидатный ключ таблицы; не допускает NULL и дубликаты."
+    },
+    {
+      "id": "q_sql_003",
+      "topic_id": "topic_sql_queries",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "question": "Какой оператор SQL используется для отбора строк по условию?",
+      "options": [
+        "WHERE",
+        "ORDER BY",
+        "GROUP BY",
+        "DISTINCT"
+      ],
+      "correct_answer": 0,
+      "explanation": "WHERE задаёт условие отбора строк. ORDER BY сортирует результат, GROUP BY формирует группы, DISTINCT удаляет дубликаты строк результата.",
+      "source_excerpt": "Базовые конструкции SELECT"
+    },
+    {
+      "id": "q_sql_004",
+      "topic_id": "topic_sql_queries",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "question": "В таблице orders есть customer_id. Как получить все заказы вместе с именем клиента из таблицы customers, сохранив только заказы с найденным клиентом?",
+      "options": [
+        "Использовать INNER JOIN по customer_id",
+        "Использовать LEFT JOIN без условия соединения",
+        "Использовать CROSS JOIN",
+        "Использовать UNION по двум таблицам"
+      ],
+      "correct_answer": 0,
+      "explanation": "INNER JOIN возвращает строки, для которых найдено соответствие по условию соединения. LEFT JOIN сохраняет также строки левой таблицы без соответствия.",
+      "source_excerpt": "Операторы множеств и JOIN"
+    },
+    {
+      "id": "q_sql_005",
+      "topic_id": "topic_aggregation",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "question": "Нужно получить количество заказов отдельно для каждого customer_id. Какая конструкция задаёт группировку по клиенту?",
+      "options": [
+        "GROUP BY customer_id",
+        "ORDER BY customer_id",
+        "DISTINCT customer_id",
+        "WHERE customer_id"
+      ],
+      "correct_answer": 0,
+      "explanation": "GROUP BY объединяет строки с одинаковым customer_id в группы, после чего к каждой группе можно применить COUNT(*).",
+      "source_excerpt": "Агрегация и группировка"
+    },
+    {
+      "id": "q_sql_006",
+      "topic_id": "topic_aggregation",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "question": "Как корректно проверить, что значение столбца manager_id отсутствует (равно NULL)?",
+      "options": [
+        "manager_id IS NULL",
+        "manager_id = NULL",
+        "manager_id == NULL",
+        "manager_id <> NULL"
+      ],
+      "correct_answer": 0,
+      "explanation": "Для проверки отсутствующего значения используется IS NULL. Сравнение через = или <> с NULL не даёт обычного логического TRUE/FALSE из-за трёхзначной логики.",
+      "source_excerpt": "NULL и трёхзначная логика"
+    },
+    {
+      "id": "q_sql_007",
+      "topic_id": "topic_sql_queries",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "question": "Как в PostgreSQL обозначить именованный временный результат запроса, к которому можно обратиться в основном запросе?",
+      "options": [
+        "CTE с конструкцией WITH",
+        "Индекс с конструкцией CREATE INDEX",
+        "Триггер с конструкцией CREATE TRIGGER",
+        "Ограничение с конструкцией CHECK"
+      ],
+      "correct_answer": 0,
+      "explanation": "CTE (Common Table Expression) задаётся через WITH и позволяет определить именованный результат, используемый основным запросом.",
+      "source_excerpt": "Подзапросы, реляционная алгебра и CTE"
+    },
+    {
+      "id": "q_sql_008",
+      "topic_id": "topic_aggregation",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "question": "Чем оконная функция принципиально отличается от обычной агрегатной группировки GROUP BY?",
+      "options": [
+        "Она вычисляет значение для строки в контексте набора строк, не сводя все строки группы в одну",
+        "Она всегда удаляет дубликаты из результата",
+        "Она изменяет данные в исходной таблице",
+        "Она может использоваться только вместе с DELETE"
+      ],
+      "correct_answer": 0,
+      "explanation": "Оконная функция вычисляет результат по окну связанных строк и сохраняет отдельные строки результата, в отличие от группировки, которая формирует строки групп.",
+      "source_excerpt": "Оконные функции"
+    },
+    {
+      "id": "q_sql_009",
+      "topic_id": "topic_design_transactions",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "question": "В отношении с составным кандидатным ключом (student_id, course_id) неключевой атрибут grade зависит только от student_id. Какую проблему нормализации это описывает?",
+      "options": [
+        "Нарушение 2НФ из-за частичной функциональной зависимости",
+        "Нарушение 1НФ из-за неатомарного значения",
+        "Нарушение 3НФ из-за транзитивной зависимости",
+        "Нарушение BCNF из-за многозначной зависимости"
+      ],
+      "correct_answer": 0,
+      "explanation": "Во 2НФ каждый неключевой атрибут должен полностью зависеть от каждого кандидатного ключа. Зависимость grade только от части составного ключа — частичная зависимость.",
+      "source_excerpt": "2НФ: таблица находится в 1НФ, и каждый неключевой атрибут полностью функционально зависит от каждого кандидатного ключа; нет зависимости от части составного ключа."
+    },
+    {
+      "id": "q_sql_010",
+      "topic_id": "topic_design_transactions",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "question": "Транзакция переводит деньги между двумя счетами: уменьшает баланс одного и увеличивает баланс другого. Какое свойство ACID гарантирует, что при сбое не сохранится только одна из этих двух операций?",
+      "options": [
+        "Атомарность",
+        "Согласованность",
+        "Изолированность",
+        "Долговечность"
+      ],
+      "correct_answer": 0,
+      "explanation": "Атомарность означает выполнение транзакции целиком или невыполнение целиком: частичный результат не должен фиксироваться.",
+      "source_excerpt": "Транзакции, ACID и конкурентный доступ"
+    }
+  ]
+}

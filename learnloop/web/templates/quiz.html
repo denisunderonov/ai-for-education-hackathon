@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - LearnLoop AI</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --primary-dark: #3a7bc8;
+            --success: #5cb85c;
+            --danger: #d9534f;
+            --warning: #f0ad4e;
+            --light-bg: #f8f9fa;
+            --dark-text: #333;
+            --light-text: #666;
+            --border: #ddd;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background: var(--light-bg);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        header {
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+        }
+        header h1 { color: var(--primary); }
+        .quiz-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        .quiz-header h2 { color: var(--primary); margin-bottom: 0.5rem; }
+        .quiz-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+        .difficulty {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .difficulty.easy { background: #d4edda; color: #155724; }
+        .difficulty.medium { background: #fff3cd; color: #856404; }
+        .difficulty.hard { background: #f8d7da; color: #721c24; }
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+        }
+        .question-card h3 { margin-bottom: 1.5rem; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option:hover { background: var(--light-bg); }
+        .option.selected {
+            border-color: var(--primary);
+            background: rgba(74, 144, 226, 0.1);
+        }
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(92, 184, 92, 0.1);
+        }
+        .option.incorrect {
+            border-color: var(--danger);
+            background: rgba(217, 83, 79, 0.1);
+        }
+        .explanation {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 4px;
+            border-left: 3px solid var(--primary);
+            display: none;
+        }
+        .explanation.visible { display: block; }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: white; color: var(--dark-text); border: 1px solid var(--border); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .results {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 2rem;
+        }
+        .results-details { margin: 2rem 0; }
+        .results-details p { margin-bottom: 0.5rem; }
+        .hidden { display: none !important; }
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: var(--light-text);
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { padding: 0.75rem 1rem; margin-bottom: 1rem; }
+            header h1 { font-size: 1.25rem; }
+            .quiz-header, .question-card { padding: 1.25rem; }
+            .quiz-header h2 { font-size: 1.25rem; }
+            .quiz-meta { flex-direction: column; gap: 0.5rem; }
+            .question-card h3 { font-size: 1rem; margin-bottom: 1rem; }
+            .option { padding: 1.25rem; font-size: 1rem; }
+            .navigation { flex-direction: column; gap: 0.75rem; }
+            .btn { width: 100%; text-align: center; }
+            .score-circle { width: 120px; height: 120px; font-size: 2rem; }
+            .results { padding: 1.5rem; }
+            .results-details { margin: 1.5rem 0; }
+            .loading { padding: 2rem; font-size: 1rem; }
+            .spinner { width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container" style="padding: 0;">
+            <h1>LearnLoop AI - Quiz</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading quiz...</p>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content" class="hidden">
+            <div class="quiz-header">
+                <h2 id="quiz-title"></h2>
+                <p id="quiz-description"></p>
+                <div class="quiz-meta">
+                    <span id="question-count"></span>
+                    <span id="quiz-difficulty" class="difficulty"></span>
+                    <span id="time-limit"></span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container"></div>
+
+            <div class="navigation">
+                <button id="prev-btn" class="btn btn-secondary" disabled>Previous</button>
+                <span id="question-indicator"></span>
+                <button id="next-btn" class="btn btn-primary">Next</button>
+                <button id="submit-btn" class="btn btn-primary hidden">Submit Quiz</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="hidden">
+            <div class="results">
+                <div class="score-circle">
+                    <span id="score-percentage">0%</span>
+                </div>
+                <h2>Quiz Complete!</h2>
+                <div class="results-details">
+                    <p><strong>Correct Answers:</strong> <span id="correct-count">0</span></p>
+                    <p><strong>Total Questions:</strong> <span id="total-count">0</span></p>
+                    <p><strong>Time Taken:</strong> <span id="time-taken">0:00</span></p>
+                </div>
+                <div id="question-review" style="text-align: left; margin-top: 2rem;"></div>
+                <button id="retake-btn" class="btn btn-primary" style="margin-top: 2rem;">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class QuizApp {
+            constructor() {
+                this.quiz = null;
+                this.currentQuestion = 0;
+                this.answers = {};
+                this.startTime = null;
+                this.endTime = null;
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.loadQuiz();
+                    this.startTime = Date.now();
+                    this.showQuiz();
+                } catch (error) {
+                    console.error('Failed to load quiz:', error);
+                    document.getElementById('loading').innerHTML = `
+                        <p style="color: var(--danger);">Failed to load quiz. Please try again.</p>
+                    `;
+                }
+            }
+
+            async loadQuiz() {
+                // Extract quiz name from URL path: /quiz/<name> -> <name>
+                const pathParts = window.location.pathname.split('/');
+                const quizName = pathParts[pathParts.length - 1];
+                const response = await fetch(`/api/quiz/${quizName}`);
+                if (!response.ok) throw new Error('Failed to fetch quiz');
+                this.quiz = await response.json();
+            }
+
+            showQuiz() {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('quiz-content').classList.remove('hidden');
+
+                document.getElementById('quiz-title').textContent = this.quiz.title;
+                document.getElementById('quiz-description').textContent = this.quiz.description;
+                document.getElementById('question-count').textContent = `${this.quiz.questions.length} questions`;
+                
+                const diffEl = document.getElementById('quiz-difficulty');
+                diffEl.textContent = this.quiz.difficulty;
+                diffEl.className = `difficulty ${this.quiz.difficulty}`;
+
+                if (this.quiz.time_limit_minutes) {
+                    document.getElementById('time-limit').textContent = `${this.quiz.time_limit_minutes} min time limit`;
+                }
+
+                this.displayQuestion();
+            }
+
+            displayQuestion() {
+                const q = this.quiz.questions[this.currentQuestion];
+                const total = this.quiz.questions.length;
+                
+                document.getElementById('question-indicator').textContent = 
+                    `${this.currentQuestion + 1} / ${total}`;
+                document.getElementById('progress-fill').style.width = 
+                    `${((this.currentQuestion + 1) / total) * 100}%`;
+
+                let html = `<div class="question-card"><h3>${q.question}</h3><div class="options">`;
+                q.options.forEach((opt, idx) => {
+                    const selected = this.answers[q.id] === idx ? ' selected' : '';
+                    html += `<div class="option${selected}" data-question="${q.id}" data-index="${idx}">${opt}</div>`;
+                });
+                html += '</div>';
+
+                if (q.explanation) {
+                    html += `<div class="explanation" id="explanation-${q.id}">${q.explanation}</div>`;
+                }
+                html += '</div>';
+
+                document.getElementById('question-container').innerHTML = html;
+
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.addEventListener('click', (e) => this.selectOption(e));
+                });
+
+                document.getElementById('prev-btn').disabled = this.currentQuestion === 0;
+                
+                const isLast = this.currentQuestion === total - 1;
+                document.getElementById('next-btn').style.display = isLast ? 'none' : 'block';
+                document.getElementById('submit-btn').classList.toggle('hidden', !isLast);
+            }
+
+            selectOption(e) {
+                const qId = e.target.dataset.question;
+                const idx = parseInt(e.target.dataset.index);
+                this.answers[qId] = idx;
+
+                document.querySelectorAll(`.option[data-question="${qId}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+            }
+
+            submitQuiz() {
+                this.endTime = Date.now();
+                const total = this.quiz.questions.length;
+                let correct = 0;
+
+                this.quiz.questions.forEach(q => {
+                    if (this.answers[q.id] === q.correct_answer) correct++;
+                });
+
+                const percentage = Math.round((correct / total) * 100);
+                const timeTaken = Math.round((this.endTime - this.startTime) / 1000);
+                const minutes = Math.floor(timeTaken / 60);
+                const seconds = timeTaken % 60;
+
+                document.getElementById('quiz-content').classList.add('hidden');
+                document.getElementById('results').classList.remove('hidden');
+
+                document.getElementById('score-percentage').textContent = `${percentage}%`;
+                document.getElementById('correct-count').textContent = correct;
+                document.getElementById('total-count').textContent = total;
+                document.getElementById('time-taken').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                let reviewHtml = '<h3>Question Review</h3>';
+                this.quiz.questions.forEach((q, idx) => {
+                    const userAnswer = this.answers[q.id];
+                    const isCorrect = userAnswer === q.correct_answer;
+                    const userAnswerText = userAnswer !== undefined ? q.options[userAnswer] : 'Not answered';
+                    
+                    reviewHtml += `
+                        <div class="question-card" style="border-left: 3px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'};">
+                            <p><strong>Q${idx + 1}:</strong> ${q.question}</p>
+                            <p style="margin-top: 0.5rem;">
+                                Your answer: <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">${userAnswerText}</span>
+                            </p>
+                            ${!isCorrect ? `<p>Correct answer: <span style="color: var(--success);">${q.options[q.correct_answer]}</span></p>` : ''}
+                            ${q.explanation ? `<div class="explanation visible" style="margin-top: 0.5rem;">${q.explanation}</div>` : ''}
+                        </div>
+                    `;
+                });
+                document.getElementById('question-review').innerHTML = reviewHtml;
+            }
+
+            nextQuestion() {
+                if (this.currentQuestion < this.quiz.questions.length - 1) {
+                    this.currentQuestion++;
+                    this.displayQuestion();
+                }
+            }
+
+            prevQuestion() {
+                if (this.currentQuestion > 0) {
+                    this.currentQuestion--;
+                    this.displayQuestion();
+                }
+            }
+
+            retakeQuiz() {
+                this.currentQuestion = 0;
+                this.answers = {};
+                this.startTime = Date.now();
+                document.getElementById('results').classList.add('hidden');
+                document.getElementById('quiz-content').classList.remove('hidden');
+                this.displayQuestion();
+            }
+        }
+
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new QuizApp();
+
+            document.getElementById('next-btn').addEventListener('click', () => app.nextQuestion());
+            document.getElementById('prev-btn').addEventListener('click', () => app.prevQuestion());
+            document.getElementById('submit-btn').addEventListener('click', () => app.submitQuiz());
+            document.getElementById('retake-btn').addEventListener('click', () => app.retakeQuiz());
+        });
+    </script>
+</body>
+</html>
