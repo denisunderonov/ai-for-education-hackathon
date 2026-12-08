@@ -121,6 +121,26 @@ def test_submit_attempt_scores_on_server_and_persists(db_path, sample_quiz):
     assert attempt["answers"] == {"q0": 0, "q1": 2}
     assert attempt["score"] == pytest.approx(33.33)
 
+def test_multiple_attempts_for_same_quiz_are_persisted(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+
+    first = service.submit_attempt(
+        quiz_id, {"q0": 0, "q1": 2}, db_path
+    )
+    second = service.submit_attempt(
+        quiz_id, {"q0": 1, "q1": 2}, db_path
+    )
+
+    assert first["attempt_id"] != second["attempt_id"]
+
+    first_saved = service.get_attempt(first["attempt_id"], db_path)
+    second_saved = service.get_attempt(second["attempt_id"], db_path)
+
+    assert first_saved["answers"] == {"q0": 0, "q1": 2}
+    assert second_saved["answers"] == {"q0": 1, "q1": 2}
+
+    analytics = service.get_learning_analytics(db_path)
+    assert analytics["attempts_count"] == 2
 
 def test_submit_attempt_rejects_unknown_question(db_path, sample_quiz):
     quiz_id = service.save_quiz(sample_quiz, db_path)
