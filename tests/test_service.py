@@ -80,11 +80,13 @@ def test_save_quiz_accepts_json_path(db_path, sample_quiz, tmp_path):
 
 
 def test_save_quiz_rejects_invalid_quiz_without_persisting(db_path, sample_quiz):
+    sample_quiz["quiz_id"] = "quiz_invalid"
     sample_quiz["questions"].pop()
     with pytest.raises(service.QuizValidationError) as error:
         service.save_quiz(sample_quiz, db_path)
+    with pytest.raises(service.QuizNotFoundError):
+        service.get_quiz("quiz_invalid", db_path)
     assert error.value.errors
-
 
 def test_save_quiz_rejects_invalid_json_root(tmp_path, db_path):
     source = tmp_path / "quiz.json"
