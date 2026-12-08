@@ -136,6 +136,18 @@ def save_quiz(
         raise QuizPersistenceError("Could not save quiz to the local database.") from exc
 
 
+def list_quizzes(
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Return quiz metadata, newest first, without full quiz payloads."""
+    try:
+        return storage.list_quizzes(db_path)
+    except (sqlite3.Error, OSError, ValueError, TypeError) as exc:
+        raise QuizRetrievalError(
+            "Could not list quizzes from the local database."
+        ) from exc
+
+
 def get_quiz(
     quiz_id: str,
     db_path: str | Path = DEFAULT_DB_PATH,
