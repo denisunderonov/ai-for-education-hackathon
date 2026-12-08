@@ -200,7 +200,53 @@ def test_quiz_and_global_analytics(db_path, sample_quiz):
     assert global_result["attempts_count"] == 1
     assert per_quiz["average_score"] == pytest.approx(33.33)
 
+def test_analytics_across_multiple_quizzes(db_path, sample_quiz):
+    first_quiz = dict(sample_quiz)
+    first_quiz["quiz_id"] = "quiz_first"
+    first_quiz["title"] = "First quiz"
+
+    second_quiz = dict(sample_quiz)
+    second_quiz["quiz_id"] = "quiz_second"
+    second_quiz["title"] = "Second quiz"
+
+    first_quiz_id = service.save_quiz(first_quiz, db_path)
+    second_quiz_id = service.save_quiz(second_quiz, db_path)
+
+    first_attempt = service.submit_attempt(
+        first_quiz_id, {"q0": 0}, db_path
+    )
+    second_attempt = service.submit_attempt(
+        second_quiz_id, {"q0": 1}, db_path
+    )
+
+    first_analytics = service.get_quiz_analytics(first_quiz_id, db_path)
+    second_analytics = service.get_quiz_analytics(second_quiz_id, db_path)
+    global_analytics = service.get_learning_analytics(db_path)
+
+    assert first_analytics["attempts_count"] == 1
+    assert second_analytics["attempts_count"] == 1
+
+    assert first_analytics["average_score"] == pytest.approx(
+        first_attempt["result"]["score"]
+    )
+    assert second_analytics["average_score"] == pytest.approx(
+        second_attempt["result"]["score"]
+    )
+
+    assert global_analytics["attempts_count"] == 2
+
+    expected_global_average = round(
+        (
+            first_attempt["result"]["score"]
+            + second_attempt["result"]["score"]
+        ) / 2,
+        2,
+    )
+    assert global_analytics["average_score"] == pytest.approx(
+        expected_global_average
+    )
 
 def test_quiz_analytics_checks_quiz_exists(db_path):
     with pytest.raises(service.QuizNotFoundError):
         service.get_quiz_analytics("quiz_missing", db_path)
+
