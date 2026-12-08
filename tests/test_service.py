@@ -142,6 +142,39 @@ def test_multiple_attempts_for_same_quiz_are_persisted(db_path, sample_quiz):
     analytics = service.get_learning_analytics(db_path)
     assert analytics["attempts_count"] == 2
 
+def test_quiz_analytics_after_multiple_attempts(db_path, sample_quiz):
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+
+    first = service.submit_attempt(
+        quiz_id, {"q0": 0, "q1": 2}, db_path
+    )
+    second = service.submit_attempt(
+        quiz_id, {"q0": 1, "q1": 2}, db_path
+    )
+
+    first_score = first["result"]["score"]
+    second_score = second["result"]["score"]
+
+    analytics = service.get_quiz_analytics(quiz_id, db_path)
+
+    assert analytics["attempts_count"] == 2
+    expected_average = round((first_score + second_score) / 2, 2)
+    assert analytics["average_score"] == pytest.approx(expected_average)
+
+    assert len(analytics["retake_progress"]) == 1
+
+    progress = analytics["retake_progress"][0]
+    assert progress["attempts_count"] == 2
+    assert progress["first_score"] == pytest.approx(first_score)
+    assert progress["latest_score"] == pytest.approx(second_score)
+    assert progress["best_score"] == pytest.approx(
+        max(first_score, second_score)
+    )
+    assert progress["score_change"] == pytest.approx(
+        second_score - first_score
+    )
+
+
 def test_submit_attempt_rejects_unknown_question(db_path, sample_quiz):
     quiz_id = service.save_quiz(sample_quiz, db_path)
     with pytest.raises(service.AnswerValidationError):
