@@ -127,6 +127,9 @@ def test_submit_attempt_rejects_unknown_question(db_path, sample_quiz):
     with pytest.raises(service.AnswerValidationError):
         service.submit_attempt(quiz_id, {"not-a-question": 0}, db_path)
 
+    analytics = service.get_learning_analytics(db_path)
+    assert analytics["attempts_count"] == 0
+
 
 def test_get_attempt_raises_not_found(db_path):
     with pytest.raises(service.AttemptNotFoundError):
