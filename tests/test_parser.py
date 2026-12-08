@@ -133,6 +133,7 @@ def test_output_contains_multiple_pdf_pages(tmp_path):
     assert "Second page" in result["text"]
 
 
+
 def test_markdown_is_split_by_h1_headings(tmp_path):
     source = tmp_path / "structured.md"
     markdown = (
@@ -149,13 +150,19 @@ def test_markdown_is_split_by_h1_headings(tmp_path):
     result = extract_document(source)
 
     assert result["text"] == markdown
-    assert len(result["sections"]) == 2
-    assert result["sections"][0]["section_id"] == "section_1"
-    assert result["sections"][0]["section_type"] == "heading"
-    assert "# Первая тема" in result["sections"][0]["text"]
-    assert "## Подтема" in result["sections"][0]["text"]
-    assert result["sections"][1]["section_id"] == "section_2"
-    assert "# Вторая тема" in result["sections"][1]["text"]
+    assert len(result["sections"]) == 3
+
+    assert result["sections"][0]["section_id"] == "preamble"
+    assert result["sections"][0]["section_type"] == "preamble"
+
+    assert result["sections"][1]["section_id"] == "section_1"
+    assert result["sections"][1]["section_type"] == "heading"
+    assert "# Первая тема" in result["sections"][1]["text"]
+    assert "## Подтема" in result["sections"][1]["text"]
+
+    assert result["sections"][2]["section_id"] == "section_2"
+    assert result["sections"][2]["section_type"] == "heading"
+    assert "# Вторая тема" in result["sections"][2]["text"]
 
 
 def test_markdown_preserves_preamble(tmp_path):
