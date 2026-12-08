@@ -250,3 +250,46 @@ def test_quiz_analytics_checks_quiz_exists(db_path):
     with pytest.raises(service.QuizNotFoundError):
         service.get_quiz_analytics("quiz_missing", db_path)
 
+def test_full_learning_lifecycle_through_service(tmp_path, db_path, sample_quiz):
+    source = tmp_path / "SQL_full.md"
+    source.write_text(
+        "# SQL\nSELECT * FROM users;",
+        encoding="utf-8",
+    )
+    extracted_output = tmp_path / "extracted.json"
+
+    extracted = service.process_material(source, extracted_output)
+
+    assert "SELECT * FROM users" in extracted["text"]
+    assert extracted_output.exists()
+
+    quiz_id = service.save_quiz(sample_quiz, db_path)
+
+    learner_quiz = service.get_quiz_for_learning(quiz_id, db_path)
+
+    assert len(learner_quiz["questions"]) == 3
+
+    for question in learner_quiz["questions"]:
+        assert "correct_answer" not in question
+        assert "explanation" not in question
+        assert "source_excerpt" not in question
+
+    submitted = service.submit_attempt(
+        quiz_id,
+        {"q0": 0, "q1": 1, "q2": 0},
+        db_path,
+    )
+
+    assert submitted["result"]["total_questions"] == 3
+    assert submitted["result"]["correct_answers"] == 2
+    assert submitted["result"]["score"] == pytest.approx(66.67)
+
+    attempt = service.get_attempt(submitted["attempt_id"], db_path)
+
+    assert attempt["answers"] == {"q0": 0, "q1": 1, "q2": 0}
+    assert attempt["score"] == pytest.approx(66.67)
+
+    analytics = service.get_quiz_analytics(quiz_id, db_path)
+
+    assert analytics["attempts_count"] == 1
+    assert analytics["average_score"] == pytest.approx(66.67)
