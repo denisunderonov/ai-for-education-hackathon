@@ -13,6 +13,7 @@ def db_path(tmp_path):
 
 @pytest.fixture
 def sample_quiz():
+    
     return {
         "schema_version": "1.1",
         "title": "Основы SQL",
@@ -293,3 +294,19 @@ def test_full_learning_lifecycle_through_service(tmp_path, db_path, sample_quiz)
 
     assert analytics["attempts_count"] == 1
     assert analytics["average_score"] == pytest.approx(66.67)
+
+def test_list_quizzes_returns_metadata_without_full_payload(db_path, sample_quiz):
+    quiz = dict(sample_quiz)
+    quiz["quiz_id"] = "quiz_listed"
+    quiz["title"] = "Listed quiz"
+    quiz_id = service.save_quiz(quiz, db_path)
+
+    listed = service.list_quizzes(db_path)
+
+    assert len(listed) == 1
+    assert listed[0]["quiz_id"] == quiz_id
+    assert listed[0]["title"] == "Listed quiz"
+    assert set(listed[0]) == {
+        "quiz_id", "title", "source_document", "schema_version", "created_at"
+    }
+    assert "questions" not in listed[0]
