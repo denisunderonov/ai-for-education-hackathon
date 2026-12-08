@@ -50,7 +50,9 @@ def get_quiz(quiz_id):
 
 @api.post("/quizzes/<quiz_id>/attempts")
 def submit_attempt(quiz_id):
-    payload = request.get_json()
+    # Treat missing/wrong Content-Type and malformed JSON as a contract-level
+    # 400 rather than Flask's default 415 for non-JSON media types.
+    payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or set(payload) != {"answers"}:
         raise BadRequest("Expected a JSON object containing only 'answers'.")
     if not isinstance(payload["answers"], dict):
