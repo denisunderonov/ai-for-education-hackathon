@@ -21,7 +21,7 @@
 | Validator | `validate_quiz(quiz, schema_path=None)` | `dict`; необязательный путь схемы | `list[str]`, пустой список означает валидность | Ошибки представлены строками; проверяет JSON Schema Draft 2020-12, число вопросов, распределение сложности, уникальность ID и ссылки на темы |
 | Validator | `validate_quiz_file(input_path, schema_path=None)` | Путь к JSON и необязательный путь схемы | `list[str]` | Ошибки чтения/JSON возвращаются как сообщения в списке; не бросает ошибку валидации как основной результат |
 | Storage | `initialize_database(db_path="data/learnloop.db")` | Путь к SQLite | `None` | Создаёт/инициализирует таблицы; вызывается и внутренними операциями Storage |
-| Storage | `save_quiz(quiz, db_path="data/learnloop.db", *, quiz_id=None)` | Словарь теста, путь БД, необязательный ID | `str` — сохранённый ID | `TypeError`, ошибки SQLite; сохраняет JSON без изменения формы; если ID отдельно не передан и не содержится в аргументе `quiz_id`, генерирует ID, но не дописывает его в исходный JSON |
+| Storage | `save_quiz(quiz, db_path="data/learnloop.db", *, quiz_id=None)` | Словарь теста, путь БД, необязательный ID | `str` — сохранённый ID | `TypeError`, ошибки SQLite; сохраняет JSON без изменения формы; если quiz_id не передан отдельным аргументом, Storage генерирует ID самостоятельно, но не добавляет его в исходный JSON payload |
 | Storage | `get_quiz(quiz_id, db_path=...)` | ID теста, путь БД | `dict \| None` | `None`, если тест не найден; возвращает полный исходный JSON, включая `correct_answer` |
 | Storage | `list_quizzes(db_path=...)` | Путь БД | `list[dict]` с метаданными | Не возвращает полный payload викторины |
 | Storage | `save_attempt(quiz_id, answers, score, total_questions, correct_answers, db_path=..., *, attempt_id=None)` | ID теста, `dict` ответов `{question_id: int \| None}`, рассчитанный процент, число вопросов и правильных ответов | `str` — ID попытки | Ошибки SQLite/FK и некорректных данных; не принимает `student_id`; сохраняет ответы отдельно от теста |
@@ -116,7 +116,7 @@
 9. В текущей реализации не создаются фиктивные `student_id` и не меняется схема существующих attempts.
 10. Все тесты пяти исходных модулей остаются зелёными; добавлены отдельные интеграционные тесты Service.
 
-**Результат реализации:** `learnloop/service.py`; интеграционные тесты — `tests/test_service.py`. На момент фиксации реализации весь набор тестов проходит: 90 passed.
+**Результат реализации:** `learnloop/service.py`; интеграционные тесты — `tests/test_service.py`. На момент фиксации реализации весь набор тестов проходит: 97 passed.
 
 ## 8. Вопросы, которые остаются за пределами этого контракта
 
