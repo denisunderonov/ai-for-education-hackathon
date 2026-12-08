@@ -2,7 +2,7 @@
 
 **Статус:** согласован и реализован в `learnloop/service.py`  
 **Основание:** фактические интерфейсы модулей из `learnloop/core/` в архиве `learnloop-review.zip`  
-**Ограничение текущего этапа:** локальный MVP, один пользовательский контекст; API и frontend не входят в этот этап.
+**Ограничение текущего этапа:** локальный MVP, один пользовательский контекст; API реализован, frontend остаётся в разработке.
 
 ## 1. Принципы
 
@@ -42,6 +42,7 @@
 | `validate_quiz` | `validate_quiz(quiz: dict, schema_path: str \| Path \| None = None) -> None` | Объект quiz | `None`, если валиден | `QuizValidationError(errors: list[str])` |
 | `save_quiz` | `save_quiz(quiz_source: dict \| str \| Path, db_path: str \| Path = "data/learnloop.db", schema_path: str \| Path \| None = None) -> str` | Словарь или путь к JSON | `quiz_id` сохранённой викторины | `QuizInputError`, `QuizValidationError`, `QuizPersistenceError` |
 | `get_quiz` | `get_quiz(quiz_id: str, db_path: str \| Path = "data/learnloop.db") -> dict` | ID теста | Полный внутренний объект теста; использовать только внутри доверенного Service | `QuizNotFoundError`, `QuizRetrievalError` |
+| `list_quizzes` | `list_quizzes(db_path: str \| Path = "data/learnloop.db") -> list[dict]` | Путь БД | Метаданные тестов без ответов | `QuizRetrievalError` |
 | `get_quiz_for_learning` | `get_quiz_for_learning(quiz_id: str, db_path: str \| Path = "data/learnloop.db") -> dict` | ID теста | Публичная проекция теста без `correct_answer`; не содержит ключей ответов | `QuizNotFoundError`, `QuizRetrievalError` |
 | `submit_attempt` | `submit_attempt(quiz_id: str, answers: dict[str, int \| None], db_path: str \| Path = "data/learnloop.db", *, context: dict \| None = None) -> dict` | ID теста; ответы по ID вопроса; необязательный зарезервированный контекст будущего пользователя | `{attempt_id, result}`; `result` — точный результат `score_quiz` | `QuizNotFoundError`, `AnswerValidationError`, `AttemptPersistenceError` |
 | `get_attempt` | `get_attempt(attempt_id: str, db_path: str \| Path = "data/learnloop.db") -> dict` | ID попытки | Запись попытки с декодированными ответами | `AttemptNotFoundError`, `AttemptRetrievalError` |
@@ -64,7 +65,7 @@
 2. Если тест не найден — возвращает `QuizNotFoundError`.
 3. Service рассчитывает результат через `scoring.score_quiz(quiz, answers)`. Переданные клиентом баллы не принимаются.
 4. Service сохраняет попытку через `storage.save_attempt()`; передаёт `score`, `total_questions`, `correct_answers` только из результата Scoring.
-5. Возвращает `attempt_id` и полный `result` вызывающему доверенному слою. Публичная HTTP-форма результата будет определена позднее, на этапе API.
+5. Возвращает `attempt_id` и полный `result` вызывающему слою; API возвращает этот результат после отправки попытки. Формат описан в README.
 6. Текущая реализация не записывает `student_id` и не интерпретирует `context` как идентификатор пользователя. Параметр `context` зарезервирован для расширения и пока не влияет на Storage.
 
 ## 4. Соответствие ошибок
@@ -91,7 +92,7 @@
 | Расчёт правильности и процентов | Scoring |
 | Агрегация истории и результатов | Analytics |
 | Оркестрация последовательности и преобразование ошибок | Service |
-| HTTP, маршруты, сериализация API, авторизация | Будущий API слой; не входит в текущую реализацию |
+| HTTP, маршруты и сериализация API | API слой `learnloop/web/`; авторизация остаётся за пределами текущего локального MVP |
 | Интерфейс пользователя | Frontend; не входит в текущую реализацию |
 
 ## 6. Ограничения и будущая многопользовательская модель
@@ -120,7 +121,7 @@
 
 ## 8. Вопросы, которые остаются за пределами этого контракта
 
-- HTTP-коды и формат API-ошибок — определить при проектировании API.
+- HTTP-коды и формат API-ошибок описаны в README; их совместимость с frontend следует проверить при интеграции.
 - Авторизация, роли teacher/student и области доступа — отдельный этап multi-user.
 - Транзакционность пары операций `score + save_attempt` — текущий Storage сохраняет попытку одним вызовом; дополнительная бизнес-транзакция пока не нужна.
 - Правило округления/представления результата для UI — Scoring уже возвращает процент с точностью до двух знаков; формат отображения определит frontend/API.

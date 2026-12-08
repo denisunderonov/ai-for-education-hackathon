@@ -150,6 +150,14 @@ def get_quiz(
     return quiz
 
 
+def list_quizzes(db_path: str | Path = DEFAULT_DB_PATH) -> list[dict[str, Any]]:
+    """List quiz metadata without disclosing answer keys."""
+    try:
+        return storage.list_quizzes(db_path)
+    except (sqlite3.Error, OSError, ValueError, TypeError) as exc:
+        raise QuizRetrievalError("Could not list quizzes.") from exc
+
+
 def get_quiz_for_learning(
     quiz_id: str,
     db_path: str | Path = DEFAULT_DB_PATH,
