@@ -385,3 +385,36 @@ def test_unexpected_service_error_is_sanitized(client, monkeypatch):
     body = response.get_json()
     assert body["error"]["code"] == "internal_error"
     assert "private" not in body["error"]["message"]
+
+def test_material_processing_error_does_not_expose_local_path(
+    client, monkeypatch
+):
+    private_path = "/Users/private/project/secret/material.txt"
+
+    def raise_processing_error(_file_path):
+        raise service.MaterialProcessingError(
+            f"Could not process file: {private_path}"
+        )
+
+    monkeypatch.setattr(
+        service,
+        "process_material",
+        raise_processing_error,
+    )
+
+    response = client.post(
+        "/api/materials/extract",
+        data={
+            "file": (
+                BytesIO(b"sample text"),
+                "material.txt",
+            )
+        },
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 400
+
+    payload = response.get_json()
+    assert payload["error"]["code"] == "invalid_request"
+    assert private_path not in payload["error"]["message"]
