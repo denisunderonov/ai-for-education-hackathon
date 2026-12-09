@@ -15,8 +15,7 @@ from typing import Any
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 def _connect(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path)
