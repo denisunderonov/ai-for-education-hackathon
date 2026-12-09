@@ -281,6 +281,64 @@ def test_extract_material_rejects_missing_file(client):
     assert response.get_json()["error"]["code"] == "bad_request"
 
 
+@pytest.mark.parametrize(
+    ("filename", "expected_name", "document_kind"),
+    [
+        ("памятка.docx", "памятка.docx", "docx"),
+        ("конспект.pdf", "конспект.pdf", "pdf"),
+        ("Конспект по теме.PDF", "Конспект по теме.PDF", "pdf"),
+        ("../../урок.docx", "урок.docx", "docx"),
+        # Multipart quoted strings escape backslashes on the wire.
+        (r"C:\\Users\\student\\конспект.pdf", "конспект.pdf", "pdf"),
+    ],
+)
+def test_extract_material_accepts_unicode_filename_and_removes_path(
+    client, filename, expected_name, document_kind, monkeypatch
+):
+    original_process = service.process_material
+    processed_paths = []
+
+    def track_process(path):
+        processed_paths.append(Path(path))
+        return original_process(path)
+
+    monkeypatch.setattr(service, "process_material", track_process)
+    if document_kind == "docx":
+        from docx import Document
+
+        document = Document()
+        document.add_paragraph("Учебный текст")
+        source = BytesIO()
+        document.save(source)
+        content = source.getvalue()
+    else:
+        from reportlab.pdfgen import canvas
+
+        source = BytesIO()
+        pdf = canvas.Canvas(source)
+        pdf.drawString(72, 740, "Learning material")
+        pdf.save()
+        content = source.getvalue()
+
+    response = client.post(
+        "/api/materials/extract",
+        data={"file": (BytesIO(content), filename)},
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    extracted = response.get_json()["extracted"]
+    assert extracted["source_document"] == expected_name
+    assert extracted["source_format"] == document_kind
+    expected_text = "Учебный текст" if document_kind == "docx" else "Learning material"
+    assert expected_text in extracted["text"]
+    assert len(processed_paths) == 1
+    assert processed_paths[0].name.isascii()
+    assert processed_paths[0].suffix.lower() == f".{document_kind}"
+    assert processed_paths[0].parent.name.startswith("learnloop-upload-")
+    assert not processed_paths[0].exists()
+
+
 def test_extract_material_rejects_empty_filename(client):
     response = client.post(
         "/api/materials/extract",

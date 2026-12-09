@@ -52,6 +52,26 @@ def test_extracts_docx_and_table(tmp_path):
     assert "Поле | Описание" in result["text"]
 
 
+def test_docx_preserves_interleaved_paragraphs_and_tables(tmp_path):
+    source = tmp_path / "ordered.docx"
+    doc = Document()
+    doc.add_paragraph("Введение")
+    first = doc.add_table(rows=1, cols=2)
+    first.cell(0, 0).text = "A"
+    first.cell(0, 1).text = "B"
+    doc.add_paragraph("Между таблицами")
+    second = doc.add_table(rows=1, cols=2)
+    second.cell(0, 0).text = "C"
+    second.cell(0, 1).text = "D"
+    doc.add_paragraph("Заключение")
+    doc.save(source)
+
+    result = extract_document(source)
+
+    assert result["text"] == "Введение\nA | B\nМежду таблицами\nC | D\nЗаключение"
+    assert result["sections"][0]["text"] == result["text"]
+
+
 def test_extracts_pptx(tmp_path):
     source = tmp_path / "material.pptx"
     make_pptx(source)

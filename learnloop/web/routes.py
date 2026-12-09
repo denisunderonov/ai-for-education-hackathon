@@ -1,10 +1,10 @@
 """HTTP endpoints; business rules and persistence live in the service."""
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from flask import Blueprint, current_app, jsonify, request
 from werkzeug.exceptions import BadRequest
-from werkzeug.utils import secure_filename
 
 from learnloop import service
 
@@ -29,16 +29,23 @@ def extract_material():
     if not uploaded.filename:
         raise BadRequest("The uploaded file must have a filename.")
 
-    safe_name = secure_filename(uploaded.filename)
-    if not safe_name or not Path(safe_name).suffix:
+    # Client-supplied names are metadata only; never use them as a local path.
+    original_name = uploaded.filename.replace("\\", "/").rsplit("/", 1)[-1]
+    suffix = Path(original_name).suffix
+    if (
+        not original_name
+        or any(ord(char) < 32 or ord(char) == 127 for char in original_name)
+        or not re.fullmatch(r"\.[A-Za-z0-9]{1,16}", suffix)
+    ):
         raise BadRequest("The uploaded file must have a supported file extension.")
 
     # The temporary directory is removed after extraction. The source document
     # is not persisted; AI Skills receive the returned JSON in the next layer.
     with TemporaryDirectory(prefix="learnloop-upload-") as temp_dir:
-        file_path = Path(temp_dir) / safe_name
+        file_path = Path(temp_dir) / f"material{suffix}"
         uploaded.save(file_path)
         extracted = service.process_material(file_path)
+        extracted["source_document"] = original_name
 
     return jsonify({"extracted": extracted}), 200
 

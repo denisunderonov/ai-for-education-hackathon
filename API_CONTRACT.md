@@ -12,6 +12,7 @@
 - Before a quiz is submitted, `GET /quizzes/{quiz_id}` returns a learner-safe projection without `correct_answer`, `explanation`, or `source_excerpt`.
 - After submission, the result may include correctness, the correct option index, and the explanation so the learner can review the attempt.
 - Uploaded source files are temporary. The extraction endpoint returns the Parser payload and removes the temporary file after processing.
+- `source_document` contains the uploaded filename, including Unicode characters, without directory components. The temporary file uses an internal name.
 - The extraction endpoint does not invoke AI Skills, create `analysis.json`, generate a quiz, or save a quiz. AI Skills remain an external orchestration step. Reviewed `quiz.json` files are currently imported through `learnloop.skill_pipeline import-quiz`.
 - All database operations use the path configured as `DATABASE` in the Flask app.
 

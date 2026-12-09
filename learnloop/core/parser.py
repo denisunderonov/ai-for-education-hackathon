@@ -171,6 +171,8 @@ def _extract_pdf(path: Path) -> list[dict[str, str]]:
 def _extract_docx(path: Path) -> list[dict[str, str]]:
     try:
         from docx import Document
+        from docx.table import Table
+        from docx.text.paragraph import Paragraph
     except ImportError as exc:  # pragma: no cover
         raise DocumentParserError(
             "DOCX support is unavailable. Install python-docx."
@@ -180,17 +182,15 @@ def _extract_docx(path: Path) -> list[dict[str, str]]:
         document = Document(str(path))
         parts: list[str] = []
 
-        # Preserve paragraph order; append table contents after paragraphs.
-        parts.extend(
-            p.text for p in document.paragraphs if p.text.strip()
-        )
-
-        for table in document.tables:
-            for row in table.rows:
-                cells = [cell.text.strip() for cell in row.cells]
-
-                if any(cells):
-                    parts.append(" | ".join(cells))
+        for block in document.iter_inner_content():
+            if isinstance(block, Paragraph):
+                if block.text.strip():
+                    parts.append(block.text)
+            elif isinstance(block, Table):
+                for row in block.rows:
+                    cells = [cell.text.strip() for cell in row.cells]
+                    if any(cells):
+                        parts.append(" | ".join(cells))
 
         text = "\n".join(parts).strip()
 
