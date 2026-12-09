@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a90e2">
+  <title>LearnLoop AI — обучение и тесты</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="LearnLoop AI — главная"><span class="brand-mark">L</span><span>LearnLoop <b>AI</b></span></a>
+      <nav class="top-nav" aria-label="Основная навигация">
+        <button class="nav-link active" data-view="home">Мои тесты</button>
+        <button class="nav-link" data-view="upload">Материал</button>
+        <button class="nav-link" data-view="analytics">Прогресс</button>
+      </nav>
+      <span class="local-label"><i></i> Локальное обучение</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="notice" class="notice hidden" role="status" aria-live="polite"></section>
+
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div><p class="eyebrow">ВАШ УЧЕБНЫЙ ПРОСТРАНСТВО</p><h1>Учитесь в своём ритме</h1><p class="hero-copy">Выбирайте тест, проверяйте знания и отслеживайте прогресс.</p></div>
+        <div class="hero-art" aria-hidden="true"><span>✓</span><span>?</span><span>↗</span></div>
+      </div>
+      <div class="section-heading"><div><h2>Доступные тесты</h2><p>Тесты, сохранённые в LearnLoop</p></div><button id="refresh-quizzes" class="btn btn-secondary">Обновить</button></div>
+      <div id="quiz-list" class="quiz-grid"><div class="loading-card"><span class="spinner"></span><p>Загружаем тесты…</p></div></div>
+      <div id="empty-quizzes" class="empty-state hidden"><div class="empty-icon">▤</div><h3>Пока нет сохранённых тестов</h3><p>Сначала добавьте проверенный quiz.json через Python pipeline, затем обновите список.</p></div>
+    </section>
+
+    <section id="view-upload" class="view hidden">
+      <div class="page-heading"><p class="eyebrow">РАБОТА С МАТЕРИАЛОМ</p><h1>Загрузить учебный материал</h1><p>LearnLoop извлечёт текст и подготовит результат Parser для следующего этапа Skills.</p></div>
+      <form id="upload-form" class="upload-panel">
+        <label class="drop-zone" for="material-file"><span class="upload-icon">↑</span><strong>Выберите учебный файл</strong><span>PDF, DOCX, PPTX, TXT или Markdown · до 20 МБ</span><input id="material-file" name="file" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.markdown" required></label>
+        <div class="upload-actions"><span id="selected-file" class="muted">Файл не выбран</span><button class="btn btn-primary" type="submit">Извлечь текст</button></div>
+      </form>
+      <div id="extract-result" class="extract-result hidden"></div>
+      <aside class="info-note"><strong>Важно:</strong> этот API выполняет только извлечение текста (`POST /api/materials/extract`). Он не запускает AI Skills, не генерирует и не сохраняет тест. Генерация и импорт проверенного quiz.json остаются отдельным этапом pipeline.</aside>
+    </section>
+
+    <section id="view-quiz" class="view hidden">
+      <button id="back-to-list" class="back-link">← Все тесты</button>
+      <div id="quiz-loading" class="loading-card"><span class="spinner"></span><p>Загружаем тест…</p></div>
+      <div id="quiz-workspace" class="hidden">
+        <div class="quiz-header"><div><p class="eyebrow">ПРОВЕРКА ЗНАНИЙ</p><h1 id="quiz-title"></h1><p id="quiz-description" class="hero-copy"></p></div><div class="quiz-meta"><span id="quiz-count" class="meta-pill"></span><span id="quiz-difficulty" class="meta-pill"></span></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Ваш прогресс</span><span id="progress-label">Вопрос 1 из 1</span></div><div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div></div>
+        <article class="question-card"><div class="question-top"><span id="question-number" class="question-number"></span><span id="question-level" class="level-pill"></span></div><h2 id="question-text"></h2><p class="muted small">Выберите один вариант ответа</p><div id="options-list" class="options-list"></div></article>
+        <div class="quiz-navigation"><button id="prev-btn" class="btn btn-secondary" disabled>← Назад</button><span id="answered-count" class="muted small"></span><button id="next-btn" class="btn btn-primary">Далее →</button><button id="submit-btn" class="btn btn-primary hidden">Завершить тест</button></div>
+      </div>
+    </section>
+
+    <section id="view-results" class="view hidden">
+      <div class="results-panel"><div class="result-icon">✓</div><p class="eyebrow">ТЕСТ ЗАВЕРШЁН</p><h1>Ваш результат</h1><div id="score-percentage" class="score-value">0%</div><p id="result-summary" class="hero-copy"></p><div class="result-stats"><div><strong id="correct-count">0</strong><span>Верно</span></div><div><strong id="incorrect-count">0</strong><span>Ошибки</span></div><div><strong id="unanswered-count">0</strong><span>Без ответа</span></div></div><p id="attempt-id" class="muted tiny"></p></div>
+      <div class="section-heading review-heading"><div><h2>Разбор ответов</h2><p>Объяснения предоставлены сервером после сохранения попытки.</p></div></div>
+      <div id="question-review" class="review-list"></div>
+      <div class="results-actions"><button id="retake-btn" class="btn btn-primary">Пройти ещё раз</button><button id="results-home" class="btn btn-secondary">К списку тестов</button></div>
+    </section>
+
+    <section id="view-analytics" class="view hidden">
+      <div class="page-heading"><p class="eyebrow">АНАЛИТИКА ОБУЧЕНИЯ</p><h1>Ваш прогресс</h1><p>Сводная статистика сохранённых попыток в локальной базе LearnLoop.</p></div>
+      <div id="analytics-content"><div class="loading-card"><span class="spinner"></span><p>Загружаем аналитику…</p></div></div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>LearnLoop AI</span><span>Учитесь · Практикуйтесь · Растите</span></footer>
+</body>
+</html>
