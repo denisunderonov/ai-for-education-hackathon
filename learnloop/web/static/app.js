@@ -133,8 +133,12 @@
     const root = $('analytics-content'); root.replaceChildren(element('div','loading-card','Загружаем аналитику…'));
     try {
       const a = await api('/analytics'); root.replaceChildren();
+      // Повторным прохождением считаем только тест, у которого больше одной попытки.
+      const retakes = Array.isArray(a.retake_progress)
+        ? a.retake_progress.filter(item => Number(item?.attempts_count) > 1)
+        : [];
       const grid = element('div','analytics-grid');
-      [[a.attempts_count ?? 0,'Сохранено попыток'],[`${Number(a.average_score ?? 0).toLocaleString('ru-RU')}%`,'Средний результат'],[(a.retake_progress || []).length,'Показателей повторения']].forEach(([v,l])=>{const c=element('div','stat-card');c.append(element('strong','',v),element('span','',l));grid.append(c);}); root.append(grid);
+      [[a.attempts_count ?? 0,'Сохранено попыток'],[`${Number(a.average_score ?? 0).toLocaleString('ru-RU')}%`,'Средний результат'],[retakes.length,'Показателей повторения']].forEach(([v,l])=>{const c=element('div','stat-card');c.append(element('strong','',v),element('span','',l));grid.append(c);}); root.append(grid);
       const topics = Array.isArray(a.topic_performance) ? a.topic_performance : [];
       const panel = element('div','analytics-panel'); panel.append(element('h3','','Результаты по темам'));
       if (!topics.length) panel.append(element('p','muted','Пока недостаточно данных для тематической аналитики. Пройдите один или несколько тестов.'));
@@ -148,7 +152,6 @@
       if (!history.length) historyPanel.append(element('p','muted','Сохранённых попыток пока нет.'));
       history.slice().reverse().forEach(item=>{const row=element('div','bar-row');row.append(element('span','',item.quiz_title || item.quiz_id || 'Тест'));const track=element('div','bar-track');const fill=document.createElement('i');fill.style.width=`${Math.max(0,Math.min(100,Number(item.score)||0))}%`;track.append(fill);row.append(track,element('strong','',`${Number(item.score||0).toLocaleString('ru-RU')}%`));historyPanel.append(row);});
       root.append(historyPanel);
-      const retakes = Array.isArray(a.retake_progress) ? a.retake_progress : [];
       const retakePanel=element('div','analytics-panel');retakePanel.append(element('h3','','Повторные попытки'));
       if (!retakes.length) retakePanel.append(element('p','muted','Для сравнения прогресса нужно пройти тест повторно.'));
       retakes.forEach(item=>retakePanel.append(element('p','review-line',`${item.quiz_title || item.quiz_id}: первый результат ${Number(item.first_score||0).toLocaleString('ru-RU')}%, последний ${Number(item.latest_score||0).toLocaleString('ru-RU')}%, изменение ${Number(item.score_change||0)>0?'+':''}${Number(item.score_change||0).toLocaleString('ru-RU')} п.п.`)));
