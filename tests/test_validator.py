@@ -132,3 +132,12 @@ def test_valid_json_file_passes(tmp_path):
     errors = validate_quiz_file(quiz_file, SCHEMA_PATH)
 
     assert errors == []
+
+def test_invalid_utf8_file_returns_readable_error(tmp_path):
+    path = tmp_path / "invalid_utf8.json"
+    path.write_bytes(b'\xff\xfe\xfa')
+
+    errors = validate_quiz_file(path)
+
+    assert errors
+    assert any("UTF-8" in error for error in errors)

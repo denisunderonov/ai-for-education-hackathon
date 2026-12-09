@@ -153,6 +153,8 @@ def validate_quiz_file(
         return [f"Input file not found: {path}"]
     except json.JSONDecodeError as exc:
         return [f"Invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}"]
+    except UnicodeDecodeError as exc:
+        return [f"Input file is not valid UTF-8: {exc}"]
     except OSError as exc:
         return [f"Could not read input file: {exc}"]
 
