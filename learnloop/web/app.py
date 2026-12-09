@@ -36,22 +36,37 @@ def create_app(config: dict | None = None) -> Flask:
     def frontend_index():
         return send_from_directory(STATIC_DIR, "index.html")
 
+
     @app.errorhandler(service.ServiceError)
     def handle_service_error(error):
-        if isinstance(error, (service.QuizNotFoundError, service.AttemptNotFoundError)):
-            return jsonify(error={"code": "not_found", "message": str(error)}), 404
-        if isinstance(error, (
-            service.AnswerValidationError,
-            service.QuizInputError,
-            service.QuizValidationError,
-            service.MaterialProcessingError,
-        )):
-            return jsonify(error={"code": "invalid_request", "message": str(error)}), 400
-        app.logger.error("Service error: %s", error, exc_info=error)
-        return jsonify(error={
-            "code": "internal_error",
-            "message": "The request could not be completed.",
-        }), 500
+        if isinstance(
+            error,
+            (service.QuizNotFoundError, service.AttemptNotFoundError),
+        ):
+            return jsonify(
+                error={"code": "not_found", "message": str(error)}
+            ), 404
+
+        if isinstance(error, service.AnswerValidationError):
+            message = str(error)
+        elif isinstance(error, service.QuizInputError):
+            message = "Unable to read quiz input."
+        elif isinstance(error, service.QuizValidationError):
+            message = "Quiz validation failed."
+        elif isinstance(error, service.MaterialProcessingError):
+            message = "Unable to process uploaded material."
+        else:
+            app.logger.error("Service error: %s", error, exc_info=error)
+            return jsonify(
+                error={
+                    "code": "internal_error",
+                    "message": "The request could not be completed.",
+                }
+            ), 500
+
+        return jsonify(
+            error={"code": "invalid_request", "message": message}
+        ), 400
 
     @app.errorhandler(HTTPException)
     def handle_http_error(error):
