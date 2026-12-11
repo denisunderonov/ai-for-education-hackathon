@@ -16,6 +16,7 @@ env/
 # IDE
 .idea/
 .vscode/
+.gigacode_vsc/
 
 # Test and coverage
 .pytest_cache/
