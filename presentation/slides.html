@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLoop AI — Презентация</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;overflow:hidden;height:100vh}
+.slide{display:none;height:100vh;width:100vw;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;position:relative}
+.slide.active{display:flex}
+.slide h1{font-size:3.2em;font-weight:800;margin-bottom:20px;text-align:center}
+.slide h2{font-size:2.4em;font-weight:700;margin-bottom:16px;text-align:center}
+.slide h3{font-size:1.5em;font-weight:600;margin:12px 0 8px;color:#7dd3fc}
+.slide p,.slide li{font-size:1.2em;line-height:1.7;color:#cbd5e1}
+.slide .subtitle{font-size:1.5em;color:#7dd3fc;margin-bottom:30px;text-align:center}
+.slide .tagline{font-size:1.3em;color:#94a3b8;font-style:italic;text-align:center;max-width:700px}
+.slide ul{list-style:none;text-align:left;max-width:800px}
+.slide ul li{padding:6px 0 6px 28px;position:relative}
+.slide ul li::before{content:'▸';position:absolute;left:0;color:#38bdf8;font-weight:700}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1000px;width:100%}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;max-width:1000px;width:100%}
+.card{background:rgba(30,41,59,.8);border:1px solid rgba(56,189,248,.2);border-radius:16px;padding:28px;backdrop-filter:blur(8px)}
+.card h3{margin-top:0}
+.card .icon{font-size:2.4em;margin-bottom:12px}
+.badge{display:inline-block;background:rgba(56,189,248,.15);color:#38bdf8;padding:4px 14px;border-radius:20px;font-size:.85em;font-weight:600;margin:4px}
+.flow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px 0}
+.flow-step{background:rgba(30,41,59,.9);border:2px solid rgba(56,189,248,.3);border-radius:12px;padding:14px 20px;text-align:center;font-size:1em;min-width:120px}
+.flow-step strong{display:block;color:#38bdf8;margin-bottom:4px}
+.flow-arrow{color:#38bdf8;font-size:1.5em}
+.screenshot{width:100%;max-width:700px;border-radius:12px;border:2px solid rgba(56,189,248,.2);margin:20px 0;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:100}
+.nav button{background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:#38bdf8;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:1em;transition:.2s}
+.nav button:hover{background:rgba(56,189,248,.3)}
+.nav .dots{display:flex;gap:8px;align-items:center}
+.nav .dot{width:10px;height:10px;border-radius:50%;background:rgba(56,189,248,.25);cursor:pointer;transition:.2s}
+.nav .dot.active{background:#38bdf8}
+.hero-gradient{background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%)}
+.accent{color:#38bdf8}
+.highlight{background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(139,92,246,.1));border-radius:16px;padding:30px;margin:20px 0;border:1px solid rgba(56,189,248,.15)}
+</style>
+</head>
+<body>
+
+<!-- Слайд 1: Титульный -->
+<div class="slide hero-gradient active" id="slide-1">
+  <div style="text-align:center">
+    <div style="font-size:4em;margin-bottom:10px">🔄</div>
+    <h1>LearnLoop <span class="accent">AI</span></h1>
+    <p class="subtitle">От учебного материала — к пониманию того, что ты действительно знаешь</p>
+    <p class="tagline">Интеллектуальная система поддержки обучения: превращаем учебные материалы в структурированные тесты, выявляем пробелы и отслеживаем прогресс</p>
+    <div style="margin-top:30px">
+      <span class="badge">Python</span>
+      <span class="badge">Flask</span>
+      <span class="badge">AI Skills</span>
+      <span class="badge">SQLite</span>
+      <span class="badge">JSON Schema</span>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 2: Проблема -->
+<div class="slide hero-gradient" id="slide-2">
+  <h2>🎯 Какую проблему мы решаем</h2>
+  <div class="highlight">
+    <p style="text-align:center;font-size:1.4em;margin-bottom:20px">При самостоятельном обучении пользователь часто <strong style="color:#38bdf8">не может объективно оценить</strong>, насколько хорошо он усвоил материал.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="icon">📖</div>
+      <h3>Иллюзия знания</h3>
+      <p>Перечитывание конспектов создаёт ощущение знакомства с темой, но не показывает реальных пробелов</p>
+    </div>
+    <div class="card">
+      <div class="icon">📝</div>
+      <h3>Ручная работа</h3>
+      <p>Существующие тесты либо требуют ручного создания вопросов, либо не соответствуют конкретному материалу</p>
+    </div>
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>Нет обратной связи</h3>
+      <p>Нет системы для выявления слабых тем и отслеживания прогресса при повторном прохождении</p>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 3: Решение -->
+<div class="slide hero-gradient" id="slide-3">
+  <h2>💡 Решение — LearnLoop AI</h2>
+  <div class="highlight">
+    <p style="text-align:center;font-size:1.35em">Локально запускаемый инструмент, который <strong style="color:#38bdf8">замыкает цикл обучения</strong>:</p>
+  </div>
+  <div class="flow">
+    <div class="flow-step"><strong>📚</strong>Учебный<br>материал</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><strong>🤖</strong>Генерация<br>теста</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><strong>✅</strong>Прохождение</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><strong>📊</strong>Аналитика</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><strong>🔄</strong>Повторение</div>
+  </div>
+  <p style="text-align:center;margin-top:20px;color:#94a3b8">Каждый тест создаётся на основе конкретного документа пользователя и связывает знания с результатами</p>
+</div>
+
+<!-- Слайд 4: Целевая аудитория -->
+<div class="slide hero-gradient" id="slide-4">
+  <h2>👥 Для кого этот инструмент</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="icon">🎓</div>
+      <h3>Студенты</h3>
+      <p>18–23 года. Быстро превращают PDF-лекции в тесты и выявляют слабые темы перед экзаменом</p>
+    </div>
+    <div class="card">
+      <div class="icon">📚</div>
+      <h3>Самообучающиеся</h3>
+      <p>22–35 лет. Контролируют процесс обучения и оценивают реальное усвоение материалов</p>
+    </div>
+    <div class="card">
+      <div class="icon">👨‍🏫</div>
+      <h3>Преподаватели</h3>
+      <p>Сокращают время подготовки тестов и быстрее выявляют темы, вызывающие затруднения</p>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 5: Архитектура -->
+<div class="slide hero-gradient" id="slide-5">
+  <h2>🏗 Архитектура — разделение ответственности</h2>
+  <p style="text-align:center;margin-bottom:20px;color:#94a3b8">AI Skills делают смысловой анализ, Python Core — детерминированные операции</p>
+  <div class="grid-2">
+    <div>
+      <h3 style="color:#a78bfa">🤖 AI Skills</h3>
+      <ul>
+        <li><strong>Material Analyzer</strong> — извлекает темы и понятия</li>
+        <li><strong>Question Generator</strong> — создаёт вопросы</li>
+        <li><strong>Quiz Validator</strong> — семантическая проверка</li>
+      </ul>
+      <h3 style="color:#a78bfa;margin-top:20px">Результат</h3>
+      <p style="font-size:1em">analysis.json → quiz-draft.json → quiz.json</p>
+    </div>
+    <div>
+      <h3 style="color:#38bdf8">⚙️ Python Core</h3>
+      <ul>
+        <li><strong>Parser</strong> — извлечение текста из PDF/DOCX/PPTX</li>
+        <li><strong>Validator</strong> — JSON Schema валидация</li>
+        <li><strong>Scoring Engine</strong> — детерминированное оценивание</li>
+        <li><strong>Storage</strong> — SQLite база данных</li>
+        <li><strong>Analytics</strong> — аналитика и прогресс</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 6: Как это работает -->
+<div class="slide hero-gradient" id="slide-6">
+  <h2>⚡ Как это работает — пошагово</h2>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>1. Загрузка материала</h3>
+        <p>PDF, DOCX, PPTX, TXT или Markdown до 20 МБ</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>2. Извлечение текста</h3>
+        <p>Parser извлекает текст и структуру</p>
+      </div>
+      <div class="card">
+        <h3>3. Анализ AI</h3>
+        <p>Material Analyzer выделяет темы и ключевые понятия</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>4. Генерация вопросов</h3>
+        <p>Question Generator создаёт тест по материалу</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>5. Валидация</h3>
+        <p>AI + JSON Schema проверка качества</p>
+      </div>
+      <div class="card">
+        <h3>6. Прохождение и аналитика</h3>
+        <p>Студент проходит тест → видит слабые темы</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 7: Функции -->
+<div class="slide hero-gradient" id="slide-7">
+  <h2>🔧 Ключевые возможности</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="icon">📄</div>
+      <h3>Мульти-формат</h3>
+      <p>PDF, DOCX, PPTX, TXT, Markdown</p>
+    </div>
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Двойная валидация</h3>
+      <p>AI-семантика + JSON Schema структура</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>Уровни сложности</h3>
+      <p>Easy, Medium, Hard — распределение по вопросам</p>
+    </div>
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>Аналитика</h3>
+      <p>Средний балл, слабые темы, прогресс по попыткам</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>Retake</h3>
+      <p>Повторное прохождение с отслеживанием динамики</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔒</div>
+      <h3>Безопасность</h3>
+      <p>Локально, без отправки данных внешним LLM</p>
+    </div>
+  </div>
+</div>
+
+<!-- Слайд 8: Демонстрация -->
+<div class="slide hero-gradient" id="slide-8">
+  <h2>🖥 Демонстрация интерфейса</h2>
+  <p style="text-align:center;margin-bottom:16px">Локальный веб-интерфейс на Flask</p>
+  <div class="grid-2">
+    <div>
+      <h3 style="text-align:center">📋 Список тестов</h3>
+      <img src="images/01_home.png" class="screenshot" alt="Список тестов">
+    </div>
+    <div>
+      <h3 style="text-align:center">✍️ Прохождение теста</h3>
+      <img src="images/02_quiz.png" class="screenshot" alt="Прохождение теста">
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div>
+      <h3 style="text-align:center">📊 Результаты</h3>
+      <img src="images/03_results.png" class="screenshot" alt="Результаты">
+    </div>
+    <div>
+      <h3 style="text-align:center">📈 Аналитика</h3>
+      <img src="images/05_analytics.png" class="screenshot" alt="Аналитика">
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:12px;color:#64748b;font-size:.9em">Также: загрузка материала и извлечение текста</p>
+</div>
+
+<!-- Слайд 9: Технологический стек -->
+<div class="slide hero-gradient" id="slide-9">
+  <h2>🛠 Технологический стек</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Backend</h3>
+      <p><strong>Python 3.10+</strong></p>
+      <p><strong>Flask 3.1</strong> — REST API</p>
+      <p><strong>SQLite</strong> — хранение данных</p>
+    </div>
+    <div class="card">
+      <h3>Валидация</h3>
+      <p><strong>JSON Schema Draft 2020-12</strong></p>
+      <p>Структурная + семантическая проверка</p>
+      <p>146 автоматических тестов</p>
+    </div>
+    <div class="card">
+      <h3>Форматы</h3>
+      <p><strong>PyPDF</strong> — PDF</p>
+      <p><strong>python-docx</strong> — DOCX</p>
+      <p><strong>PPTX</strong> — презентации</p>
+    </div>
+  </div>
+  <div style="margin-top:30px;text-align:center">
+    <p style="color:#94a3b8">REST API: 7 эндпоинтов · Локальное развертывание · 20 МБ лимит файлов</p>
+  </div>
+</div>
+
+<!-- Слайд 10: Результаты и метрики -->
+<div class="slide hero-gradient" id="slide-10">
+  <h2>📈 Текущие результаты</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>✅ Реализовано</h3>
+      <ul>
+        <li>Document Parser — 5 форматов</li>
+        <li>Quiz Validator — JSON Schema + cross-field</li>
+        <li>Scoring Engine — детерминированный</li>
+        <li>Storage — SQLite с миграциями</li>
+        <li>Analytics — темы, прогресс, retake</li>
+        <li>REST API — 7 эндпоинтов</li>
+        <li>Frontend — SPA на чистом JS</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📊 Метрики качества</h3>
+      <ul>
+        <li><strong>146 тестов</strong> — покрывают все модули</li>
+        <li><strong>100% pass</strong> — все тесты зелёные</li>
+        <li><strong>9 контрактов</strong> публичных методов Service</li>
+        <li><strong>0 ошибок</strong> — при запуске всего набора</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:20px">
+    <p style="color:#94a3b8">Следующие шаги: адаптивные вопросы, multi-user, OCR для сканов</p>
+  </div>
+</div>
+
+<!-- Слайд 11: Заключение -->
+<div class="slide hero-gradient" id="slide-11">
+  <div style="text-align:center">
+    <div style="font-size:3em;margin-bottom:10px">🎓</div>
+    <h1>Спасибо за внимание!</h1>
+    <p class="subtitle" style="margin-top:20px">LearnLoop AI</p>
+    <p class="tagline" style="margin-top:15px">От учебного материала — к пониманию того, что ты действительно знаешь</p>
+    <div style="margin-top:30px">
+      <span class="badge">Открытый исходный код</span>
+      <span class="badge">Локальное развертывание</span>
+      <span class="badge">146 тестов</span>
+    </div>
+    <p style="margin-top:30px;color:#64748b;font-size:1em">Учитесь · Практикуйтесь · Растите</p>
+  </div>
+</div>
+
+<!-- Навигация -->
+<div class="nav">
+  <button onclick="goSlide(current-1)">←</button>
+  <div class="dots" id="dots"></div>
+  <button onclick="goSlide(current+1)">→</button>
+</div>
+
+<script>
+const totalSlides = 11;
+let current = 1;
+
+// Build dots
+const dotsContainer = document.getElementById('dots');
+for (let i = 1; i <= totalSlides; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 1 ? ' active' : '');
+  dot.onclick = () => goSlide(i);
+  dot.title = 'Слайд ' + i;
+  dotsContainer.appendChild(dot);
+}
+
+function goSlide(n) {
+  if (n < 1 || n > totalSlides) return;
+  document.getElementById('slide-' + current).classList.remove('active');
+  document.querySelectorAll('.dot')[current - 1].classList.remove('active');
+  current = n;
+  document.getElementById('slide-' + current).classList.add('active');
+  document.querySelectorAll('.dot')[current - 1].classList.add('active');
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') goSlide(current + 1);
+  if (e.key === 'ArrowLeft') goSlide(current - 1);
+});
+</script>
+
+</body>
+</html>
